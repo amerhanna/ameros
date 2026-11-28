@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useWindowActions } from "@/hooks/useWindowActions";
-import { vfs } from "@/lib/vfs";
+import { useFileSystem } from "@/hooks/useFileSystem";
 import { toast } from "sonner";
 import { useSystemDialogs } from "@/hooks/useSystemDialogs";
 import { useAppMessage } from "@/hooks/useAppMessage";
@@ -56,6 +56,7 @@ interface HtmlReaderProps {
 }
 
 export default function HtmlReader({ filePath: initialFilePath }: HtmlReaderProps) {
+  const fs = useFileSystem();
   const { openChildWindow, setMenuBar, close } = useWindowActions();
   const [filePath, setFilePath] = useState(initialFilePath);
   const { showOpenFileDialog } = useSystemDialogs();
@@ -119,7 +120,7 @@ export default function HtmlReader({ filePath: initialFilePath }: HtmlReaderProp
       }
 
       try {
-        const blob = await vfs.readFile(filePath);
+        const blob = await fs.readFile(filePath);
         const text = await blob.text();
         setContent(text);
       } catch (err) {
@@ -129,7 +130,7 @@ export default function HtmlReader({ filePath: initialFilePath }: HtmlReaderProp
     };
 
     loadFile();
-  }, [filePath]);
+  }, [filePath, fs]);
 
   useEffect(() => {
     setMenuBar([

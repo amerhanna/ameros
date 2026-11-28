@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useWindowActions } from "@/hooks/useWindowActions";
 import { useSystemActions } from "@/hooks/useSystemActions";
-import { vfs } from "@/lib/vfs";
+import { useFileSystem } from "@/hooks/useFileSystem";
 import { toast } from "sonner";
 import { renderAsync } from "docx-preview";
 
@@ -12,6 +12,7 @@ interface DocsViewerProps {
 }
 
 export default function DocsViewer({ filePath }: DocsViewerProps) {
+  const fs = useFileSystem();
   const containerRef = useRef<HTMLDivElement>(null);
   const [isLoading, setIsLoading] = useState(!!filePath);
   const [error, setError] = useState<string | null>(null);
@@ -25,7 +26,7 @@ export default function DocsViewer({ filePath }: DocsViewerProps) {
       setIsLoading(true);
       setError(null);
       try {
-        const content = await vfs.readFile(filePath);
+        const content = await fs.readFile(filePath);
         
         if (containerRef.current) {
           // Clear previous content if any
@@ -42,7 +43,7 @@ export default function DocsViewer({ filePath }: DocsViewerProps) {
     };
 
     loadDocx();
-  }, [filePath]);
+  }, [filePath, fs]);
 
   useEffect(() => {
     if (filePath) {

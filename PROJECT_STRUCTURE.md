@@ -21,7 +21,9 @@ This document uses a strict content-based fingerprint (`Architecture Hash`) over
     - `layout.tsx`: Root layout, includes the `ClipboardProvider` and global theming.
     - `page.tsx`: Entry point, renders the `WindowManagerDemo`.
 - [**`Applications/`**](file:///c:/dev/personal/ameros/Applications): Contains individual OS applications.
+    - `AppPreviewer/`: Web application previewer that loads compiled single-file React apps or HTML documents from the VFS into a sandboxed iframe.
     - `Calculator/`: Basic calculator application.
+    - `CodeEditor/`: Multi-tab source code editor powered by CodeMirror 6 with syntax highlighting for multiple languages, VFS file I/O, and single-instance IPC messaging.
     - `DBExplorer/`: System database explorer. Discovers `.db.json` files and provides an SQL console and table UI tools.
     - `DeepSeekHistory/`: DeepSeek Chat History explorer.
     - `DemoApp/`: Detailed showcase of all system UI components.

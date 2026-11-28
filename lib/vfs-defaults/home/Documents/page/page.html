@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VFS Page with Linked Script</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 2rem;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+      text-align: center;
+    }
+    h1 {
+      font-size: 1.5rem;
+      color: #38bdf8;
+      margin-bottom: 0.75rem;
+    }
+    p {
+      color: #94a3b8;
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+    #status-badge {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      background: #475569;
+      color: #e2e8f0;
+      margin-bottom: 1.5rem;
+      transition: all 0.3s ease;
+    }
+    #status-badge.active {
+      background: #065f46;
+      color: #34d399;
+      border: 1px solid #059669;
+    }
+    .interactive-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+    button {
+      background: #0284c7;
+      color: white;
+      border: none;
+      padding: 0.6rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+    button:hover {
+      background: #0369a1;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    .log-box {
+      margin-top: 1.25rem;
+      text-align: left;
+      background: #090d16;
+      border-radius: 6px;
+      padding: 0.75rem;
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      max-height: 120px;
+      overflow-y: auto;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>VFS Linked Script Demo</h1>
+    <p>This HTML page is loaded from <code>/home/Documents/page/page.html</code> and links to an external script file <code>code.js</code> stored in the AmerOS Virtual File System.</p>
+
+    <div id="status-badge">Waiting for code.js to load...</div>
+
+    <div class="interactive-area">
+      <button id="counter-btn">Click Me: 0 clicks</button>
+      <div id="log" class="log-box"></div>
+    </div>
+  </div>
+
+  <!-- Linked External JavaScript File from VFS -->
+  <script src="code.js"></script>
+</body>
+</html>

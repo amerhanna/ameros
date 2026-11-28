@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSystemActions } from '@/hooks/useSystemActions';
 import { useWindowActions } from '@/hooks/useWindowActions';
 import { vfs, type VFSNode, type FolderTreeNode } from '@/lib/vfs';
-import { fileService } from '@/lib/file-service';
+import { fileService, type ShellCommand } from '@/lib/file-service';
 import { type MenuItemType } from '@/components/WindowManager/Menu';
 import ContextMenu from '@/components/WindowManager/ContextMenu';
 import { toast } from 'sonner';
@@ -44,6 +44,21 @@ export default function FileExplorer() {
   const [selectedPath, setSelectedPath] = useState<string | null>(null);
   const [treeData, setTreeData] = useState<FolderTreeNode[]>([]);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; item: VFSNode | null } | null>(null);
+  const [shellCommands, setShellCommands] = useState<ShellCommand[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    if (contextMenu?.item && contextMenu.item.type === 'file') {
+      fileService.getShellCommands(contextMenu.item.name).then((cmds) => {
+        if (active) setShellCommands(cmds);
+      });
+    } else {
+      setShellCommands([]);
+    }
+    return () => {
+      active = false;
+    };
+  }, [contextMenu?.item?.name, contextMenu?.item?.type]);
 
   const loadFolderItems = useCallback(async () => {
     setLoading(true);
@@ -261,6 +276,20 @@ export default function FileExplorer() {
 
   // --- Context Menu Actions ---
 
+  const handleExecuteShellCommand = (cmd: ShellCommand, node: VFSNode) => {
+    try {
+      launchApp(cmd.command, {
+        title: `${node.name} - ${cmd.label}`,
+        launchArgs: {
+          filePath: node.path,
+        },
+      });
+    } catch (err) {
+      toast.error(`Failed to launch ${cmd.label}`);
+      console.error(err);
+    }
+  };
+
   const handleDelete = async (path: string) => {
     try {
       await vfs.delete(path);
@@ -416,8 +445,32 @@ export default function FileExplorer() {
     { type: 'item', label: 'Properties', action: () => handleProperties(contextMenu!.item!.path), icon: 'ℹ️' },
   ];
 
+  const dynamicShellItems: MenuItemType[] =
+    shellCommands.length > 0
+      ? shellCommands.map((cmd) => ({
+          type: 'item' as const,
+          label: cmd.label,
+          action: () => {
+            if (cmd.verb === 'open') {
+              handleOpen(contextMenu!.item!);
+            } else {
+              handleExecuteShellCommand(cmd, contextMenu!.item!);
+            }
+          },
+          icon: cmd.icon,
+          bold: cmd.isDefault,
+        }))
+      : [
+          {
+            type: 'item' as const,
+            label: 'Open',
+            action: () => handleOpen(contextMenu!.item!),
+            bold: true,
+          },
+        ];
+
   const fileMenuItems: MenuItemType[] = [
-    { type: 'item', label: 'Open', action: () => handleOpen(contextMenu!.item!), bold: true },
+    ...dynamicShellItems,
     { type: 'separator' },
     { type: 'item', label: 'Download', action: () => handleDownload(contextMenu!.item!.path), icon: '⬇️' },
     { type: 'separator' },

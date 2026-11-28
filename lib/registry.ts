@@ -5,7 +5,7 @@ import defaultRegistryHive from "./default-registry.json";
 
 /**
  * AmerOS Registry - System Configuration Store
- * Lives on C:/Windows/System32/config/
+ * Lives on /System/config
  */
 
 export type RegistryValue = string | number | boolean | object | null;

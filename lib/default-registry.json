@@ -4,6 +4,67 @@
     "type": "key",
     "content": [
       {
+        "name": ".js",
+        "type": "key",
+        "content": [{ "name": "default", "type": "string", "content": "codefile" }]
+      },
+      {
+        "name": ".ts",
+        "type": "key",
+        "content": [{ "name": "default", "type": "string", "content": "codefile" }]
+      },
+      {
+        "name": ".tsx",
+        "type": "key",
+        "content": [{ "name": "default", "type": "string", "content": "codefile" }]
+      },
+      {
+        "name": ".json",
+        "type": "key",
+        "content": [{ "name": "default", "type": "string", "content": "codefile" }]
+      },
+      {
+        "name": ".css",
+        "type": "key",
+        "content": [{ "name": "default", "type": "string", "content": "codefile" }]
+      },
+      {
+        "name": ".py",
+        "type": "key",
+        "content": [{ "name": "default", "type": "string", "content": "codefile" }]
+      },
+      {
+        "name": ".sql",
+        "type": "key",
+        "content": [{ "name": "default", "type": "string", "content": "codefile" }]
+      },
+      {
+        "name": "codefile",
+        "type": "key",
+        "content": [
+          { "name": "default", "type": "string", "content": "Source Code Document" },
+          { "name": "DefaultIcon", "type": "string", "content": "FileCode" },
+          {
+            "name": "shell",
+            "type": "key",
+            "content": [
+              {
+                "name": "open",
+                "type": "key",
+                "content": [
+                  { "name": "default", "type": "string", "content": "Open" },
+                  {
+                    "name": "command",
+                    "type": "string",
+                    "content": "CodeEditor"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
         "name": ".txt",
         "type": "key",
         "content": [{ "name": "default", "type": "string", "content": "txtfile" }]
@@ -32,10 +93,37 @@
                 "name": "open",
                 "type": "key",
                 "content": [
+                  { "name": "default", "type": "string", "content": "Open" },
                   {
                     "name": "command",
                     "type": "string",
                     "content": "HtmlReader"
+                  }
+                ]
+              },
+              {
+                "name": "edit",
+                "type": "key",
+                "content": [
+                  { "name": "default", "type": "string", "content": "Open in Code Editor" },
+                  { "name": "icon", "type": "string", "content": "💻" },
+                  {
+                    "name": "command",
+                    "type": "string",
+                    "content": "CodeEditor"
+                  }
+                ]
+              },
+              {
+                "name": "preview",
+                "type": "key",
+                "content": [
+                  { "name": "default", "type": "string", "content": "Preview in App Previewer" },
+                  { "name": "icon", "type": "string", "content": "🚀" },
+                  {
+                    "name": "command",
+                    "type": "string",
+                    "content": "AppPreviewer"
                   }
                 ]
               }
@@ -57,10 +145,24 @@
                 "name": "open",
                 "type": "key",
                 "content": [
+                  { "name": "default", "type": "string", "content": "Open" },
                   {
                     "name": "command",
                     "type": "string",
                     "content": "TextEditor"
+                  }
+                ]
+              },
+              {
+                "name": "edit",
+                "type": "key",
+                "content": [
+                  { "name": "default", "type": "string", "content": "Open in Code Editor" },
+                  { "name": "icon", "type": "string", "content": "💻" },
+                  {
+                    "name": "command",
+                    "type": "string",
+                    "content": "CodeEditor"
                   }
                 ]
               }
@@ -425,7 +527,25 @@
                   {
                     "name": "default",
                     "type": "object",
-                    "content": ["WelcomeApp", "Programs", "HtmlReader", "Notes", "TextEditor", "PDFViewer", "DocsViewer", "Calculator", "FileExplorer", "MusicPlayer", "separator", "Settings", "Utilities", "system_demo", "separator", "ShutDown"]
+                    "content": ["WelcomeApp", "Programs", "CodeEditor", "AppPreviewer", "HtmlReader", "Notes", "TextEditor", "PDFViewer", "DocsViewer", "Calculator", "FileExplorer", "MusicPlayer", "separator", "Settings", "Utilities", "system_demo", "separator", "ShutDown"]
+                  },
+                  {
+                    "name": "AppPreviewer",
+                    "type": "key",
+                    "content": [
+                      { "name": "label", "type": "string", "content": "App Previewer" },
+                      { "name": "component", "type": "string", "content": "AppPreviewer" },
+                      { "name": "icon", "type": "string", "content": "🚀" }
+                    ]
+                  },
+                  {
+                    "name": "CodeEditor",
+                    "type": "key",
+                    "content": [
+                      { "name": "label", "type": "string", "content": "Code Editor" },
+                      { "name": "component", "type": "string", "content": "CodeEditor" },
+                      { "name": "icon", "type": "string", "content": "💻" }
+                    ]
                   },
                   {
                     "name": "WelcomeApp",
@@ -639,6 +759,34 @@
                 "name": "Applications",
                 "type": "key",
                 "content": [
+                  {
+                    "name": "AppPreviewer",
+                    "type": "key",
+                    "content": [
+                      { "name": "icon", "type": "string", "content": "🚀" },
+                      { "name": "width", "type": "number", "content": 900 },
+                      { "name": "height", "type": "number", "content": 650 },
+                      { "name": "resizable", "type": "boolean", "content": true },
+                      { "name": "minWidth", "type": "number", "content": 400 },
+                      { "name": "minHeight", "type": "number", "content": 300 },
+                      { "name": "maximizable", "type": "boolean", "content": true },
+                      { "name": "acceptsMessages", "type": "boolean", "content": true }
+                    ]
+                  },
+                  {
+                    "name": "CodeEditor",
+                    "type": "key",
+                    "content": [
+                      { "name": "icon", "type": "string", "content": "💻" },
+                      { "name": "width", "type": "number", "content": 700 },
+                      { "name": "height", "type": "number", "content": 500 },
+                      { "name": "resizable", "type": "boolean", "content": true },
+                      { "name": "minWidth", "type": "number", "content": 400 },
+                      { "name": "minHeight", "type": "number", "content": 300 },
+                      { "name": "maximizable", "type": "boolean", "content": true },
+                      { "name": "acceptsMessages", "type": "boolean", "content": true }
+                    ]
+                  },
                   {
                     "name": "WelcomeApp",
                     "type": "key",

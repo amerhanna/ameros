@@ -5,7 +5,7 @@ import { vfs } from './vfs';
 /**
  * OS Database Engine powered by AlaSQL.
  * Provides a synchronous, in-memory SQL execution context that is automatically 
- * serialized and synchronized to the Virtual File System (C:/System/AppData).
+ * serialized and synchronized to the Virtual File System (/System/AppData).
  */
 class DatabaseService {
   private static instance: DatabaseService;

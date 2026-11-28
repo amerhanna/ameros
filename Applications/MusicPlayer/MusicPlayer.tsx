@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useWindowActions } from "@/hooks/useWindowActions";
-import { vfs } from "@/lib/vfs";
+import { useFileSystem } from "@/hooks/useFileSystem";
 import { toast } from "sonner";
 import { useSystemDialogs } from "@/hooks/useSystemDialogs";
 import { useGetWindowState } from "@/hooks/useGetWindowState";
@@ -19,6 +19,7 @@ interface PlaylistItem {
 }
 
 export default function MusicPlayer({ filePath: initialFilePath }: MusicPlayerProps) {
+  const fs = useFileSystem();
   const { setMenuBar, close } = useWindowActions();
   const { title } = useGetWindowState(["title"]);
   const { showOpenFileDialog } = useSystemDialogs();
@@ -36,7 +37,7 @@ export default function MusicPlayer({ filePath: initialFilePath }: MusicPlayerPr
       });
 
       if (path.toLowerCase().endsWith('.m3u') || path.toLowerCase().endsWith('.pls')) {
-        const blob = await vfs.readFile(path);
+        const blob = await fs.readFile(path);
         const text = await blob.text();
         const lines = text.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
         
@@ -46,7 +47,7 @@ export default function MusicPlayer({ filePath: initialFilePath }: MusicPlayerPr
         for (const line of lines) {
           const fullPath = line.startsWith('/') ? line : `${dir}/${line}`;
           try {
-            const fileBlob = await vfs.readFile(fullPath);
+            const fileBlob = await fs.readFile(fullPath);
             newPlaylist.push({
               path: fullPath,
               name: fullPath.split('/').pop() || "Unknown",
@@ -65,7 +66,7 @@ export default function MusicPlayer({ filePath: initialFilePath }: MusicPlayerPr
           toast.error("Playlist is empty or tracks could not be loaded.");
         }
       } else {
-        const blob = await vfs.readFile(path);
+        const blob = await fs.readFile(path);
         setPlaylist([{
           path,
           name: path.split('/').pop() || "Unknown",

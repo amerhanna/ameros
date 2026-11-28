@@ -809,7 +809,8 @@ class VFS {
 
   private normalize(path: string): string {
     let p = path.replace(/\\/g, "/");
-    if (p.startsWith("C:")) p = p.slice(2);
+    if (p.startsWith("/C:") || p.startsWith("/c:")) p = p.slice(3);
+    else if (p.startsWith("C:") || p.startsWith("c:")) p = p.slice(2);
     if (!p.startsWith("/")) p = "/" + p;
     if (p.endsWith("/") && p.length > 1) p = p.slice(0, -1);
     return p;

@@ -22,6 +22,8 @@ import DocsViewer from '@/Applications/DocsViewer/DocsViewer';
 import MusicPlayer from '@/Applications/MusicPlayer/MusicPlayer';
 import HtmlReader from '@/Applications/HtmlReader/HtmlReader';
 import WelcomeApp from '@/Applications/Welcome/WelcomeApp';
+import CodeEditorApp from '@/Applications/CodeEditor/CodeEditorApp';
+import AppPreviewer from '@/Applications/AppPreviewer/AppPreviewer';
 
 /**
  * Map of bundled application component names to their React components.
@@ -29,6 +31,7 @@ import WelcomeApp from '@/Applications/Welcome/WelcomeApp';
  */
 export const bundledComponents: Record<string, React.ComponentType<any>> = {
   WelcomeApp,
+  CodeEditor: CodeEditorApp,
   TextEditor,
   Calculator,
   FileExplorer,
@@ -48,6 +51,7 @@ export const bundledComponents: Record<string, React.ComponentType<any>> = {
   DocsViewer,
   MusicPlayer,
   HtmlReader,
+  AppPreviewer,
 };
 
 /**

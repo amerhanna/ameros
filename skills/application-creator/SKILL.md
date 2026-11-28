@@ -12,6 +12,7 @@ You are a senior systems and application developer for the Ameros OS. When instr
 ## Phase 2: Application Implementation Rules
 When drafting the application components, you must adhere strictly to the Ameros ecosystem:
 *   **System Services & Hooks:** You must exclusively use Ameros-provided system services and React hooks (e.g., `useSystemDialogs`, `useWindowActions`, `useDatabase`, `useRegistry`, `useGetWindowState`, `useMessageBox`, etc.) for OS-level interactions.
+*   **Explicit Window Background Color Notice:** The system `Window` container provides a default Windows 95-style gray background (`bg-gray-200` / `#c0c0c0`). Every application MUST explicitly set its own background color on its root container (e.g. `bg-white`, `bg-[#1e1e1e]`, `bg-slate-900`, `w-full h-full`) if it requires a background color different from the default Windows 95 dialog gray.
 *   **File Load/Save Patterns:** If the new application requires opening, reading, saving, or modifying files, you MUST read `Applications/TextEditor/TextEditor.tsx` first and mirror its specific file I/O and dialog patterns exactly.
 *   **Database Patterns:** If the new application requires local database storage or retrieval, you MUST read `Applications/Notes/Notes.tsx` first and replicate its database integration patterns exactly.
 *   **Registry Patterns:** If the new application requires storing or reading user configurations/settings, you MUST read `Applications/HtmlReader/HtmlReader.tsx` first and replicate its registry hook (`useRegistry`) patterns exactly.

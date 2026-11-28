@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { vfs } from "@/lib/vfs";
+import { useFileSystem } from "@/hooks/useFileSystem";
 import { useWindowActions } from "@/hooks/useWindowActions";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
@@ -12,6 +12,7 @@ interface PhotopeaProps {
 }
 
 export default function Photopea({ filePath }: PhotopeaProps) {
+  const fs = useFileSystem();
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const { setTitle } = useWindowActions();
   const { showSaveFileDialog } = useSystemDialogs();
@@ -76,7 +77,7 @@ export default function Photopea({ filePath }: PhotopeaProps) {
     }
 
     try {
-      await vfs.writeFile(targetPath, data);
+      await fs.writeFile(targetPath, data);
       const fileName = targetPath.split("/").pop() || "Untitled";
       toast.success(`Saved successfully to ${fileName}`);
 
@@ -128,7 +129,7 @@ export default function Photopea({ filePath }: PhotopeaProps) {
         setIsReady(true);
         if (filePath && fileSentRef.current !== filePath) {
           try {
-            const blob = await vfs.readFile(filePath);
+            const blob = await fs.readFile(filePath);
             const buffer = await blob.arrayBuffer();
 
             fileSentRef.current = filePath;

@@ -12,6 +12,11 @@ const eslintConfig = defineConfig([
     'next-env.d.ts',
   ]),
   {
+    settings: {
+      react: {
+        version: "19.2",
+      },
+    },
     rules: {
       "no-restricted-imports": [
         "error",

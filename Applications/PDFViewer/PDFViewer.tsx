@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { vfs } from "@/lib/vfs";
+import { useFileSystem } from "@/hooks/useFileSystem";
 import { toast } from "sonner";
 
 interface PDFViewerProps {
@@ -10,6 +10,7 @@ interface PDFViewerProps {
 }
 
 export default function PDFViewer({ filePath, url }: PDFViewerProps) {
+  const fs = useFileSystem();
   const [pdfUrl, setPdfUrl] = useState<string | null>(url || null);
   const [isLoading, setIsLoading] = useState(!!filePath && !url);
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +24,7 @@ export default function PDFViewer({ filePath, url }: PDFViewerProps) {
       setIsLoading(true);
       setError(null);
       try {
-        const content = await vfs.readFile(filePath);
+        const content = await fs.readFile(filePath);
         
         // Convert to Blob with proper PDF MIME type for the browser to handle it correctly
         const blob = new Blob([content], { type: "application/pdf" });
@@ -46,7 +47,7 @@ export default function PDFViewer({ filePath, url }: PDFViewerProps) {
         URL.revokeObjectURL(objectUrl);
       }
     };
-  }, [filePath]);
+  }, [filePath, fs]);
 
   if (!filePath && !url) {
     return (
