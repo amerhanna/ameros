@@ -2,11 +2,9 @@
 
 AmerOS is a React-based (Next.js) web application that simulates a desktop operating system. It features a window manager, a virtual file system (VFS), an OS-level database service, a system registry, and a suite of "Applications".
 
-> Doc Version: 2026-06-11.after-095b20b.add-use-registry-hook
-> Baseline Commit: 095b20b
-> Baseline Summary: add use registry hook
-> Generated At (UTC): 2026-06-11T20:45:00Z
-> Changes Since Baseline: 0 (up to date at generation time)
+> **Doc Version:** 2.0.0
+> **Last Updated:** 2026-11-29 01:18 (+02:00)
+> **Architecture Hash:** `sha256:0ffebdc4445ec57e`
 
 ## Documentation
 - [**Project Structure**](file:///c:/dev/personal/ameros/PROJECT_STRUCTURE.md): A detailed guide for developers and AI agents to understand the architecture.

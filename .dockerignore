@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.vercel
+.cursor
+*.tsbuildinfo
+.env
+.env.*
+logs
+*.log
+lib/vfs-defaults/manifest.json

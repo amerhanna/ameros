@@ -2,20 +2,18 @@
 
 AmerOS is a React-based (Next.js) web application that simulates a desktop operating system. It features a window manager, a virtual file system (VFS), an OS-level database service, a system registry, and a suite of "Applications".
 
-> Doc Version: 2026-07-29.after-095b20b.add-welcome-app
-> Baseline Commit: 095b20b
-> Baseline Summary: add welcome app
-> Generated At (UTC): 2026-07-29T21:42:00Z
-> Changes Since Baseline: 0 (up to date at generation time)
+> **Doc Version:** 2.0.0
+> **Last Updated:** 2026-11-29 01:18 (+02:00)
+> **Architecture Hash:** `sha256:0ffebdc4445ec57e`
 
 ## Documentation Versioning
 
-This document is versioned against a git commit summary so future agents can judge recency before relying on architecture details.
+This document uses a strict content-based fingerprint (`Architecture Hash`) over the architectural codebase (`Applications/`, `components/`, `lib/`, `hooks/`, `app/`, `types/`, and `package.json`) so staleness can be verified deterministically without relying on self-referential commit hashes.
 
-- `Baseline Commit` and `Baseline Summary` identify the exact repository snapshot this structure describes.
-- `Doc Version` encodes generation date plus that commit summary for quick comparison across updates.
-- `Changes Since Baseline` is the staleness signal: if non-zero, commits exist that may not be reflected in this structure yet.
-- When `Changes Since Baseline` is non-zero, prefer git history and code over this document, then regenerate docs.
+- **Doc Version**: Semantic version (`MAJOR.MINOR.PATCH`) bumped whenever the documentation is regenerated.
+- **Last Updated**: Human-readable date, time, and timezone offset of the last documentation update.
+- **Architecture Hash**: Truncated SHA-256 fingerprint (`sha256:<16-hex>`) computed from the sorted paths and contents of all tracked and non-ignored files in the watched architectural paths.
+- **Staleness Check**: Run `pnpm docs:check` (implemented in [scripts/check-docs.js](file:///c:/dev/personal/ameros/scripts/check-docs.js)). It exits `0` when both [PROJECT_STRUCTURE.md](file:///c:/dev/personal/ameros/PROJECT_STRUCTURE.md) and [README.md](file:///c:/dev/personal/ameros/README.md) match the live `Architecture Hash`, and exits `1` if either is stale.
 
 ## Directory Overview
 
@@ -43,8 +41,9 @@ This document is versioned against a git commit summary so future agents can jud
     - `WebApp/`: Web view frame container.
     - `Welcome/`: Interactive welcome guide explaining AmerOS core systems (Window Manager, VFS, Database, Registry, Boot Sequencer, IPC) and providing shortcuts to OS utilities and system demos.
 - [**`components/`**](file:///c:/dev/personal/ameros/components): System-wide UI components.
-    - `WindowManager/`: Core logic for `Window`, `WindowManager`, `Taskbar`, `StartMenu`, `MenuBar` and `ContextMenu`. Includes nested submenus support.
-    - `SystemDialogs/`: Standard OS dialogs (e.g., `SaveDialog`, `OpenDialog`, `PropertiesDialog`).
+    - `System/`: System-level wrappers including `OSProvider.tsx` (handles client hydration and `SplashScreen` lifecycle).
+    - `WindowManager/`: Core logic for `Window`, `WindowManager`, `Taskbar`, `StartMenu`, `MenuBar`, `Settings` (system & Start Menu settings), `SplashScreen`, and `ContextMenu`. Includes nested submenus support.
+    - `SystemDialogs/`: Standard OS dialogs (`FolderChooseDialog.tsx`, `OpenFileDialog.tsx`, `SaveFileDialog.tsx`, `SystemDialogFrame.tsx`).
     - `layout/`: Layout managers, including `ResizablePanels` for native OS resizable split panes.
     - `ui/`: Comprehensive shadcn-like UI component library (forms, navigation, overlays, data display, charts).
     - `TreeView.tsx` / `FolderTreeView.tsx`: Generic, reusable components for rendering hierarchical OS structures.
@@ -70,6 +69,7 @@ This document is versioned against a git commit summary so future agents can jud
     - `useSystemDialogs.tsx`: Manage system dialogs (Open/Save/Properties).
     - `useMessageBox.tsx`: Global message box interface (alert/confirm/error/prompt).
     - `useDatabase.ts`: Allows active applications to safely and simply execute SQL queries through `lib/database.ts`, enforcing bounds dynamically using the caller's WindowContext `appId`.
+    - `useSharedDatabase.ts`: Connects to a shared, cross-app SQL database namespace without requiring a `WindowContext`.
     - `useRegistry.ts`: Enables active applications to securely read/write config settings to their own isolated registry hive (`HKEY_CURRENT_USER/SOFTWARE/AmerOS/Applications/${appId}`), enforcing boundaries dynamically using the caller's `appId` via `WindowContext`.
     - `useWindowEngine.ts`, `useWindowActions.ts`, `useGetWindowState.ts`: Core abstractions to operate the Window manager from child contexts or isolated apps.
     - `useStartMenu.ts`, `useDesktopContextMenu.ts`: Support for start menu management, and global right-click behaviors.
