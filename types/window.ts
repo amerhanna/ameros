@@ -84,7 +84,7 @@ export interface StartupAppEntry {
 export interface InstalledApp {
   id: string; // Internal key name (e.g. unique slug or hostname)
   label: string;
-  type: 'website' | 'native' | 'system';
+  type: 'website' | 'native' | 'system' | 'node-app';
   iconUrl?: string;
   installDate: string;
   launchArgs: Record<string, any>;

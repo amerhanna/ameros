@@ -21,6 +21,7 @@ export default function WebApp({url, title}: {url: string, title: string}) {
       src={url}
       className="w-full h-full bg-white border-none"
       title={title || "Web App"}
+      {...({ credentialless: true } as Record<string, unknown>)}
     />
   );
 }

@@ -19,10 +19,14 @@ import { StatusBar } from './components/StatusBar';
 import ResizablePanels from '@/components/layout/ResizablePanels';
 import { useClipboard } from '@/lib/clipboard';
 
-export default function FileExplorer() {
+interface FileExplorerProps {
+  initialPath?: string;
+}
+
+export default function FileExplorer({ initialPath }: FileExplorerProps = {}) {
   const { launchApp } = useSystemActions();
   const { openChildWindow } = useWindowActions();
-  const [history, setHistory] = useState<string[]>(['/']);
+  const [history, setHistory] = useState<string[]>([initialPath || '/']);
   const [historyIndex, setHistoryIndex] = useState(0);
   const currentPath = history[historyIndex] || '/';
   const [items, setItems] = useState<VFSNode[]>([]);

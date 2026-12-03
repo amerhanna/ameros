@@ -10,6 +10,8 @@ import { setWindowsState } from "@/lib/window-store";
 import type { StartMenuItem, InstalledApp } from "@/types/window";
 import Image from "next/image";
 import { DebouncedInput } from "@/components/ui/debounced-input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { NodeAppsTab } from "./components/NodeAppsTab";
 
 function isValidHttpUrl(value: string): boolean {
   try {
@@ -77,7 +79,7 @@ const FEATURED_APPS = [
   },
 ];
 
-export default function InstallerApp() {
+export default function InstallerApp({ initialTab = "node" }: { initialTab?: "web" | "node" } = {}) {
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
   const [iconUrl, setIconUrl] = useState("");
@@ -90,7 +92,7 @@ export default function InstallerApp() {
     let mounted = true;
     async function load() {
       const apps = await appService.listInstalledApps();
-      if (mounted) setInstalledApps(apps);
+      if (mounted) setInstalledApps(apps.filter((app) => app.type !== "node-app"));
     }
     load();
 
@@ -222,7 +224,7 @@ export default function InstallerApp() {
     
     // Refresh list
     const apps = await appService.listInstalledApps();
-    setInstalledApps(apps);
+    setInstalledApps(apps.filter((app) => app.type !== "node-app"));
   }
 
   async function uninstallApp(appId: string, itemUrl: string) {
@@ -253,7 +255,18 @@ export default function InstallerApp() {
   }
 
   return (
-    <div className="p-4 space-y-4">
+    <div className="w-full h-full overflow-auto bg-background text-foreground p-4 space-y-4">
+      <Tabs defaultValue={initialTab} className="w-full">
+        <TabsList className="grid w-full max-w-md grid-cols-2">
+          <TabsTrigger value="node">Node.js / React Apps</TabsTrigger>
+          <TabsTrigger value="web">External Web Apps</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="node" className="mt-4">
+          <NodeAppsTab />
+        </TabsContent>
+
+        <TabsContent value="web" className="mt-4 space-y-4">
       <Card>
         <CardHeader>
           <CardTitle>External App Installer</CardTitle>
@@ -306,6 +319,7 @@ export default function InstallerApp() {
                   src={url}
                   className="w-full h-32 border rounded mt-1"
                   title="Test iframe"
+                  {...({ credentialless: true } as Record<string, unknown>)}
                 />
               </div>
             )}
@@ -400,6 +414,8 @@ export default function InstallerApp() {
           </CardContent>
         </Card>
       )}
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

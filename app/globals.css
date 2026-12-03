@@ -96,3 +96,8 @@
 body.window-interacting iframe {
   pointer-events: none !important;
 }
+
+/* Allow clicking inside an inactive window's iframe area to focus the parent window */
+.ameros-window[data-window-active="false"] iframe {
+  pointer-events: none !important;
+}

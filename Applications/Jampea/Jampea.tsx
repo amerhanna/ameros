@@ -156,7 +156,13 @@ export default function Jampea({ filePath }: JampeaProps) {
           <p className="text-sm font-medium animate-pulse">Loading audio from VFS...</p>
         </div>
       )}
-      <iframe ref={iframeRef} src={jampeaUrl} className="w-full h-full border-none" title="Jampea" />
+      <iframe
+        ref={iframeRef}
+        src={jampeaUrl}
+        className="w-full h-full border-none"
+        title="Jampea"
+        {...({ credentialless: true } as Record<string, unknown>)}
+      />
     </div>
   );
 }

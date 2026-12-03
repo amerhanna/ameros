@@ -167,7 +167,13 @@ export default function Vectorpea({ filePath }: VectorpeaProps) {
           <p className="text-sm font-medium animate-pulse">Loading image from VFS...</p>
         </div>
       )}
-      <iframe ref={iframeRef} src={vectorpeaUrl} className="w-full h-full border-none" title="Vectorpea" />
+      <iframe
+        ref={iframeRef}
+        src={vectorpeaUrl}
+        className="w-full h-full border-none"
+        title="Vectorpea"
+        {...({ credentialless: true } as Record<string, unknown>)}
+      />
     </div>
   );
 }

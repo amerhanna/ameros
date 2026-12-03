@@ -2,9 +2,9 @@
 
 AmerOS is a React-based (Next.js) web application that simulates a desktop operating system. It features a window manager, a virtual file system (VFS), an OS-level database service, a system registry, and a suite of "Applications".
 
-> **Doc Version:** 2.0.0
-> **Last Updated:** 2026-11-29 01:18 (+02:00)
-> **Architecture Hash:** `sha256:0ffebdc4445ec57e`
+> **Doc Version:** 2.1.3
+> **Last Updated:** 2026-12-01 00:38 (+02:00)
+> **Architecture Hash:** `sha256:f4691c204972f731`
 
 ## Documentation Versioning
 
@@ -30,9 +30,10 @@ This document uses a strict content-based fingerprint (`Architecture Hash`) over
     - `DocsViewer/`: Word Document (`.docx`) viewer using docx-preview to render documents directly from the VFS.
     - `FileExplorer/`: A fully functional file explorer with support for external mounts (FSA API).
     - `HtmlReader/`: HTML file reader that securely renders HTML contents within a sandboxed iframe.
-    - `Installer/`: OS/App Installer interface.
+    - `Installer/`: OS/App Installer interface with tabs for installing `.zip`/folder Node.js & React projects (into `/System/NodeApps` and Start Menu) and external URL web apps.
     - `Jampea/`: Audio and MIDI file editor leveraging Jampea via an iframe with bidirectional VFS integration.
     - `MusicPlayer/`: Music and playlist player with VFS support, featuring standard media controls and `.m3u` parsing.
+    - `NodeAppRunner/`: WebContainer application host window displaying live install/server terminal output and rendering the running app inside a cross-origin-isolated iframe.
     - `Notes/`: Simple notes application demonstrating built-in SQL database operations (`useDatabase`).
     - `PDFViewer/`: PDF document viewer supporting VFS files and web URLs.
     - `Photopea/`: Advanced image and PSD editor leveraging Photopea via an iframe with bidirectional VFS integration.
@@ -64,6 +65,10 @@ This document uses a strict content-based fingerprint (`Architecture Hash`) over
     - `app-service.ts`: Manages system-wide application installation, registration, and Start Menu entries via the Registry.
     - `file-service.ts`: Handles file-to-application associations and icon resolution using the system Registry.
     - `bundled-apps.ts`: Defines system bundled applications registry.
+    - `node-app-service.ts`: Manages Node.js/React project installation in `/System/NodeApps`, Registry/Start Menu (`InstalledNodeApps`) integration, and snapshot lifecycle.
+    - `project-ingest.ts`: Source-agnostic archive/folder project ingestion, root path normalization, `ameros.json`/`package.json` parsing, SHA-256 dependency hashing, and WebContainer `FileSystemTree` conversion.
+    - `snapshot-store.ts`: Dedicated IndexedDB (`AmerOS_WebContainerSnapshots`) store for binary `Uint8Array` WebContainer dependency snapshots and metadata.
+    - `webcontainer-kernel.ts`: Singleton `@webcontainer/api` kernel managing lazy `credentialless` boot, per-app workspaces, port allocation, cold/warm snapshot boot orchestration, and process teardown.
     - `default-registry.json`: The default system registry state used during initialization.
     - `utils.ts`: Utility functions for the OS.
     - `vfs-defaults/`: Default VFS tree structure data to seed the system upon initialization.
@@ -76,6 +81,8 @@ This document uses a strict content-based fingerprint (`Architecture Hash`) over
     - `useWindowEngine.ts`, `useWindowActions.ts`, `useGetWindowState.ts`: Core abstractions to operate the Window manager from child contexts or isolated apps.
     - `useStartMenu.ts`, `useDesktopContextMenu.ts`: Support for start menu management, and global right-click behaviors.
     - `useAppMessage.ts`: Hook for applications to receive IPC messages (like file open requests) to support single-instance behavior.
+    - `useFileSystem.ts`: React hook wrapping `lib/vfs.ts` operations for userland applications.
+    - `useNodeApps.ts`: React hooks (`useInstalledNodeApps`, `useNodeAppRuntime`) exposing Node.js app installation and WebContainer runtime state safely to userland apps.
     - `useLocalStorage.ts`: Hook for local storage management.
     - `useSystemActions.ts`: Hook for system actions.
     - `use-toast.ts`: Hook for managing toast notifications.

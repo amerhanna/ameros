@@ -1,7 +1,23 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 
 export function useLocalStorage<T>(key: string, initialValue: T) {
+	const initialValueRef = useRef(initialValue);
+	useEffect(() => {
+		initialValueRef.current = initialValue;
+	});
+
 	const readValue = useCallback((): T => {
+		if (typeof window === 'undefined') return initialValueRef.current;
+		try {
+			const item = localStorage.getItem(key);
+			return item ? (JSON.parse(item) as T) : initialValueRef.current;
+		} catch (error) {
+			console.error(`useLocalStorage: Error reading key "${key}"`, error);
+			return initialValueRef.current;
+		}
+	}, [key]);
+
+	const [storedValue, setStoredValue] = useState<T>(() => {
 		if (typeof window === 'undefined') return initialValue;
 		try {
 			const item = localStorage.getItem(key);
@@ -10,12 +26,10 @@ export function useLocalStorage<T>(key: string, initialValue: T) {
 			console.error(`useLocalStorage: Error reading key "${key}"`, error);
 			return initialValue;
 		}
-	}, [key, initialValue]);
-
-	const [storedValue, setStoredValue] = useState<T>(readValue);
+	});
 	const isInternalUpdate = useRef(false);
 
-	const setValue = (value: T | ((val: T) => T)) => {
+	const setValue = useCallback((value: T | ((val: T) => T)) => {
 		try {
 			isInternalUpdate.current = true;
 			setStoredValue((prevValue) => {
@@ -33,7 +47,7 @@ export function useLocalStorage<T>(key: string, initialValue: T) {
 		} catch (error) {
 			console.error(`useLocalStorage: Error setting key "${key}"`, error);
 		}
-	};
+	}, [key]);
 
 const handleStorageChange = useCallback((event: StorageEvent | Event) => {
 		if (isInternalUpdate.current) return;

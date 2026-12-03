@@ -167,7 +167,13 @@ export default function Photopea({ filePath }: PhotopeaProps) {
           <p className="text-sm font-medium animate-pulse">Loading image from VFS...</p>
         </div>
       )}
-      <iframe ref={iframeRef} src={photopeaUrl} className="w-full h-full border-none" title="Photopea" />
+      <iframe
+        ref={iframeRef}
+        src={photopeaUrl}
+        className="w-full h-full border-none"
+        title="Photopea"
+        {...({ credentialless: true } as Record<string, unknown>)}
+      />
     </div>
   );
 }

@@ -18,6 +18,7 @@ export default function PDFViewer({ filePath, url }: PDFViewerProps) {
   useEffect(() => {
     if (!filePath) return;
 
+    let cancelled = false;
     let objectUrl: string | null = null;
 
     const loadPdf = async () => {
@@ -25,24 +26,35 @@ export default function PDFViewer({ filePath, url }: PDFViewerProps) {
       setError(null);
       try {
         const content = await fs.readFile(filePath);
-        
+        if (cancelled) return;
+
         // Convert to Blob with proper PDF MIME type for the browser to handle it correctly
         const blob = new Blob([content], { type: "application/pdf" });
+        const nextUrl = URL.createObjectURL(blob);
 
-        objectUrl = URL.createObjectURL(blob);
-        setPdfUrl(objectUrl);
+        if (cancelled) {
+          URL.revokeObjectURL(nextUrl);
+          return;
+        }
+
+        objectUrl = nextUrl;
+        setPdfUrl(nextUrl);
       } catch (err) {
+        if (cancelled) return;
         console.error("Failed to load PDF:", err);
         setError("Failed to load PDF file. Please ensure the file exists and is a valid PDF.");
         toast.error("Failed to load PDF file.");
       } finally {
-        setIsLoading(false);
+        if (!cancelled) {
+          setIsLoading(false);
+        }
       }
     };
 
     loadPdf();
 
     return () => {
+      cancelled = true;
       if (objectUrl) {
         URL.revokeObjectURL(objectUrl);
       }
@@ -83,6 +95,9 @@ export default function PDFViewer({ filePath, url }: PDFViewerProps) {
           src={pdfUrl}
           className="w-full h-full border-none bg-white shadow-inner"
           title={`PDF Viewer - ${filePath || url}`}
+          {...(!filePath && url && /^https?:\/\//i.test(url)
+            ? ({ credentialless: true } as Record<string, unknown>)
+            : {})}
         />
       )}
     </div>

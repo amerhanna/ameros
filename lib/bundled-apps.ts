@@ -24,6 +24,7 @@ import HtmlReader from '@/Applications/HtmlReader/HtmlReader';
 import WelcomeApp from '@/Applications/Welcome/WelcomeApp';
 import CodeEditorApp from '@/Applications/CodeEditor/CodeEditorApp';
 import AppPreviewer from '@/Applications/AppPreviewer/AppPreviewer';
+import NodeAppRunner from '@/Applications/NodeAppRunner/NodeAppRunner';
 
 /**
  * Map of bundled application component names to their React components.
@@ -52,6 +53,7 @@ export const bundledComponents: Record<string, React.ComponentType<any>> = {
   MusicPlayer,
   HtmlReader,
   AppPreviewer,
+  NodeAppRunner,
 };
 
 /**

@@ -82,12 +82,17 @@ export default function Window({
   const isMaximizedRef = useRef(isMaximized);
   const isMinimizedRef = useRef(!!isMinimized);
   const boundsFallbackRef = useRef({ x, y, width, height });
+  const callbacksRef = useRef({ setBeforeClose, openChildWindow, onSetTitle });
 
   useEffect(() => {
     isMaximizedRef.current = isMaximized;
     isMinimizedRef.current = !!isMinimized;
     boundsFallbackRef.current = { x, y, width, height };
   }, [isMaximized, isMinimized, x, y, width, height]);
+
+  useEffect(() => {
+    callbacksRef.current = { setBeforeClose, openChildWindow, onSetTitle };
+  });
 
   const maximizeWindow = useCallback(
     (e?: React.MouseEvent | React.TouchEvent) => {
@@ -193,16 +198,16 @@ export default function Window({
       launchArgs,
       setMenuBar,
       setBeforeClose: (fn: (() => boolean | Promise<boolean>) | undefined) => {
-        setBeforeClose?.(fn);
+        callbacksRef.current.setBeforeClose?.(fn);
       },
       openChildWindow: (config: ChildWindowConfig) => {
-        return openChildWindow?.(config) ?? null;
+        return callbacksRef.current.openChildWindow?.(config) ?? null;
       },
       setTitle: (newTitle: string) => {
-        onSetTitle?.(id, newTitle);
+        callbacksRef.current.onSetTitle?.(id, newTitle);
       },
     }),
-    [id, appId, getBounds, maximizeWindow, minimizeWindow, restoreWindow, moveWindow, resizeWindow, closeWindow, launchArgs, setBeforeClose, openChildWindow, onSetTitle],
+    [id, appId, getBounds, maximizeWindow, minimizeWindow, restoreWindow, moveWindowWithEvent, resizeWindowWithEvent, closeWindow, launchArgs],
   );
 
   useEffect(() => {
@@ -258,7 +263,8 @@ export default function Window({
     <WindowContext.Provider value={windowContextValue}>
       <div
         ref={containerRef}
-        className="absolute bg-gray-200 border-2 border-white shadow-md flex flex-col overflow-hidden"
+        data-window-active={isActive ? 'true' : 'false'}
+        className="ameros-window absolute bg-gray-200 border-2 border-white shadow-md flex flex-col overflow-hidden"
         style={{
           ...maximizedStyle,
           zIndex,
@@ -268,6 +274,7 @@ export default function Window({
           borderRightColor: '#808080',
           borderBottomColor: '#808080',
         }}
+        onMouseDown={focusWindow}
         onClick={focusWindow}
       >
         {!isMaximized && resizable && <WindowResizeHandles onStartResize={startResizing} />}

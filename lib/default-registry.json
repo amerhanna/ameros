@@ -527,7 +527,17 @@
                   {
                     "name": "default",
                     "type": "object",
-                    "content": ["WelcomeApp", "Programs", "CodeEditor", "AppPreviewer", "HtmlReader", "Notes", "TextEditor", "PDFViewer", "DocsViewer", "Calculator", "FileExplorer", "MusicPlayer", "separator", "Settings", "Utilities", "system_demo", "separator", "ShutDown"]
+                    "content": ["WelcomeApp", "Programs", "InstalledNodeApps", "CodeEditor", "AppPreviewer", "HtmlReader", "Notes", "TextEditor", "PDFViewer", "DocsViewer", "Calculator", "FileExplorer", "MusicPlayer", "separator", "Settings", "Utilities", "system_demo", "separator", "ShutDown"]
+                  },
+                  {
+                    "name": "InstalledNodeApps",
+                    "type": "key",
+                    "content": [
+                      { "name": "label", "type": "string", "content": "Installed node applications" },
+                      { "name": "type", "type": "string", "content": "submenu" },
+                      { "name": "icon", "type": "string", "content": "📦" },
+                      { "name": "default", "type": "object", "content": [] }
+                    ]
                   },
                   {
                     "name": "AppPreviewer",
@@ -911,6 +921,19 @@
                       { "name": "icon", "type": "string", "content": "🌐" },
                       { "name": "width", "type": "number", "content": 1000 },
                       { "name": "height", "type": "number", "content": 700 },
+                      { "name": "resizable", "type": "boolean", "content": true },
+                      { "name": "maximizable", "type": "boolean", "content": true }
+                    ]
+                  },
+                  {
+                    "name": "NodeAppRunner",
+                    "type": "key",
+                    "content": [
+                      { "name": "icon", "type": "string", "content": "📦" },
+                      { "name": "width", "type": "number", "content": 960 },
+                      { "name": "height", "type": "number", "content": 680 },
+                      { "name": "minWidth", "type": "number", "content": 420 },
+                      { "name": "minHeight", "type": "number", "content": 320 },
                       { "name": "resizable", "type": "boolean", "content": true },
                       { "name": "maximizable", "type": "boolean", "content": true }
                     ]

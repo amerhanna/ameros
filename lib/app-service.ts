@@ -131,17 +131,49 @@ class AppService {
   /**
    * Removes application registration and its Start Menu shortcuts.
    */
-  async uninstallApp(appId: string) {
+  async uninstallApp(appId: string, submenuName?: string) {
     const appKey = `${this.INSTALLED_APPS_KEY}/${appId}`;
     await registry.deleteKey(appKey);
-    await this.removeFromStartMenu(appId);
+    await this.removeFromStartMenu(appId, submenuName || 'Programs');
+    if (!submenuName) {
+      await this.removeFromStartMenu(appId, 'InstalledNodeApps');
+    }
   }
 
   /**
-   * Links an installed application into the "Programs" folder of the Start Menu.
+   * Ensures a submenu key exists under StartMenu and is listed in StartMenu order.
    */
-  async addToStartMenu(appId: string, item: StartMenuItem) {
-    const parentKey = `${this.START_MENU_KEY}/Programs`;
+  async ensureStartMenuSubmenu(submenuName: string, label: string, icon = '📂') {
+    const submenuPath = `${this.START_MENU_KEY}/${submenuName}`;
+    if (!(await registry.hasKey(submenuPath))) {
+      await registry.createKey(submenuPath, []);
+      await registry.set(`${submenuPath}/label`, label);
+      await registry.set(`${submenuPath}/type`, 'submenu');
+      await registry.set(`${submenuPath}/icon`, icon);
+    }
+
+    const rootOrder = await registry.get<string[]>(this.START_MENU_KEY, []);
+    if (!rootOrder.includes(submenuName)) {
+      const programsIdx = rootOrder.indexOf('Programs');
+      const nextOrder = [...rootOrder];
+      if (programsIdx >= 0) {
+        nextOrder.splice(programsIdx + 1, 0, submenuName);
+      } else {
+        nextOrder.unshift(submenuName);
+      }
+      await registry.set(this.START_MENU_KEY, nextOrder);
+    }
+  }
+
+  /**
+   * Links an installed application into a Start Menu submenu (defaults to "Programs").
+   */
+  async addToStartMenu(appId: string, item: StartMenuItem, submenuName = 'Programs') {
+    if (submenuName === 'InstalledNodeApps') {
+      await this.ensureStartMenuSubmenu('InstalledNodeApps', 'Installed node applications', '📦');
+    }
+
+    const parentKey = `${this.START_MENU_KEY}/${submenuName}`;
     const appKey = `${parentKey}/${appId}`;
     
     // 1. Create the entry key with metadata
@@ -151,7 +183,7 @@ class AppService {
     if ('launchArgs' in item) await registry.set(`${appKey}/launchArgs`, item.launchArgs || {});
     if ('icon' in item) await registry.set(`${appKey}/icon`, (item as any).icon);
     
-    // 2. Update the hierarchy map (Default value of the Programs key)
+    // 2. Update the hierarchy map (Default value of the target submenu key)
     const order = await registry.get<string[]>(parentKey, []);
     if (!order.includes(appId)) {
       await registry.set(parentKey, [...order, appId]);
@@ -159,10 +191,10 @@ class AppService {
   }
 
   /**
-   * Removes all shortcuts for the specified application from the "Programs" folder.
+   * Removes shortcuts for the specified application from a Start Menu submenu (defaults to "Programs").
    */
-  async removeFromStartMenu(appId: string) {
-    const parentKey = `${this.START_MENU_KEY}/Programs`;
+  async removeFromStartMenu(appId: string, submenuName = 'Programs') {
+    const parentKey = `${this.START_MENU_KEY}/${submenuName}`;
     const appKey = `${parentKey}/${appId}`;
     
     // 1. Delete the entry key record
@@ -224,6 +256,19 @@ class AppService {
     if (this.initPromise) return this.initPromise;
 
     this.initPromise = (async () => {
+      const nodeRunnerKey = `${this.BUNDLED_APPS_KEY}/NodeAppRunner`;
+      if (!(await registry.hasKey(nodeRunnerKey))) {
+        await registry.createKey(nodeRunnerKey);
+        await registry.set(`${nodeRunnerKey}/icon`, '📦');
+        await registry.set(`${nodeRunnerKey}/width`, 960);
+        await registry.set(`${nodeRunnerKey}/height`, 680);
+        await registry.set(`${nodeRunnerKey}/minWidth`, 420);
+        await registry.set(`${nodeRunnerKey}/minHeight`, 320);
+        await registry.set(`${nodeRunnerKey}/resizable`, true);
+        await registry.set(`${nodeRunnerKey}/maximizable`, true);
+      }
+
+      await this.ensureStartMenuSubmenu('InstalledNodeApps', 'Installed node applications', '📦');
       this.applicationRegistry = await loadBundledApps();
       this.initialized = true;
     })();

@@ -136,11 +136,14 @@ export function useWindowDragResize({
       document.body.classList.add('window-interacting');
       window.addEventListener('mousemove', handleMouseMove);
       window.addEventListener('mouseup', handleMouseUp);
+      window.addEventListener('blur', handleMouseUp);
     }
 
     return () => {
+      document.body.classList.remove('window-interacting');
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseup', handleMouseUp);
+      window.removeEventListener('blur', handleMouseUp);
     };
   }, [dragging, resizing, resizeDir, initialMouse, initialRect, minWidth, minHeight, onMove, onResize, containerRef]);
 
