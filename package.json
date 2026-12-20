@@ -11,7 +11,7 @@
     "build": "pnpm run generate:vfs-defaults && next build",
     "dev": "pnpm run generate:vfs-defaults && next dev",
     "lint": "npx tsc --noEmit && eslint .",
-    "docs:check": "node scripts/check-docs.js",
+    "docs:check": "python scripts/project_docs.py check",
     "start": "next start"
   },
   "dependencies": {

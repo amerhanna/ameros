@@ -1,0 +1,24 @@
+{
+  "watch": [
+    "Applications",
+    "app",
+    "components",
+    "hooks",
+    "lib",
+    "scripts/generate-vfs-defaults.js",
+    "styles",
+    "types",
+    "package.json",
+    "Dockerfile",
+    "empty.js",
+    "eslint.config.mjs",
+    "next.config.mjs",
+    "postcss.config.mjs",
+    "tailwind.config.ts",
+    "tsconfig.json"
+  ],
+  "docs": [
+    "PROJECT_STRUCTURE.md",
+    "README.md"
+  ]
+}

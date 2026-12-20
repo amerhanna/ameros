@@ -1,124 +1,149 @@
 # AmerOS Project Structure
 
-AmerOS is a React-based (Next.js) web application that simulates a desktop operating system. It features a window manager, a virtual file system (VFS), an OS-level database service, a system registry, and a suite of "Applications".
+AmerOS is a Next.js (App Router) and React 19 web application that simulates a desktop operating system in the browser. It provides a window manager, a ZenFS-backed virtual file system (VFS), an AlaSQL database service, a hierarchical registry, a staged boot sequencer, an in-browser Node.js runtime via WebContainers, and a suite of bundled desktop applications.
 
-> **Doc Version:** 2.1.3
-> **Last Updated:** 2026-12-01 00:38 (+02:00)
-> **Architecture Hash:** `sha256:f4691c204972f731`
-
+> **Doc Version:** 3.0.1
+> **Last Updated:** 2026-12-20 18:15 (+02:00)
+> **Architecture Hash:** `sha256:a7eb3aa356c8646e`
 ## Documentation Versioning
 
-This document uses a strict content-based fingerprint (`Architecture Hash`) over the architectural codebase (`Applications/`, `components/`, `lib/`, `hooks/`, `app/`, `types/`, and `package.json`) so staleness can be verified deterministically without relying on self-referential commit hashes.
+This document carries a content-based fingerprint so staleness can be verified deterministically without relying on commit hashes.
 
-- **Doc Version**: Semantic version (`MAJOR.MINOR.PATCH`) bumped whenever the documentation is regenerated.
-- **Last Updated**: Human-readable date, time, and timezone offset of the last documentation update.
-- **Architecture Hash**: Truncated SHA-256 fingerprint (`sha256:<16-hex>`) computed from the sorted paths and contents of all tracked and non-ignored files in the watched architectural paths.
-- **Staleness Check**: Run `pnpm docs:check` (implemented in [scripts/check-docs.js](file:///c:/dev/personal/ameros/scripts/check-docs.js)). It exits `0` when both [PROJECT_STRUCTURE.md](file:///c:/dev/personal/ameros/PROJECT_STRUCTURE.md) and [README.md](file:///c:/dev/personal/ameros/README.md) match the live `Architecture Hash`, and exits `1` if either is stale.
+- **Doc Version** — semantic version of this document, bumped on every regeneration.
+- **Last Updated** — local date, time, and UTC offset of the last regeneration.
+- **Architecture Hash** — `sha256:<16 hex>` computed by [scripts/project_docs.py](scripts/project_docs.py) from canonical `.project-docs.json` config plus the sorted paths and CRLF-normalized contents of tracked, non-ignored files in the watched paths: `Applications`, `app`, `components`, `hooks`, `lib`, `scripts/generate-vfs-defaults.js`, `styles`, `types`, `package.json`, `Dockerfile`, `empty.js`, `eslint.config.mjs`, `next.config.mjs`, `postcss.config.mjs`, `tailwind.config.ts`, `tsconfig.json`.
+- **Staleness check** — run `pnpm docs:check`; it exits `0` when [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) and [README.md](README.md) match the live fingerprint and `1` when stale.
+
+## Tech Stack & Commands
+
+| Concern | Choice |
+| --- | --- |
+| Language / runtime | TypeScript 5 (`strict: true`), Node.js `24.x` (`package.json` `engines`) |
+| Framework | Next.js `16.2.2` (App Router, `output: "standalone"`), React `19.2.4` |
+| Styling / UI | Tailwind CSS `3.4`, Radix UI / Shadcn UI, `lucide-react`, `sonner` |
+| Storage & DB | `@zenfs/core` + `@zenfs/dom` (OPFS `/` + IndexedDB `/System`), `alasql` |
+| App runtime & files | `@webcontainer/api`, `@zip.js/zip.js`, `jszip`, `docx-preview`, `@uiw/react-codemirror` |
+| Package manager | `pnpm@12.23.0` |
+| Install | `pnpm install` |
+| Dev / Build / Start | `pnpm dev` / `pnpm build` (both run `generate:vfs-defaults` first) / `pnpm start` |
+| Lint / Typecheck | `pnpm lint` (`npx tsc --noEmit && eslint .`) |
+| Generate VFS defaults | `pnpm run generate:vfs-defaults` (writes gitignored `lib/vfs-defaults/manifest.json`) |
+| Docs check | `pnpm docs:check` |
+| Deploy | Multi-stage [Dockerfile](Dockerfile) (`node:24-slim`, standalone server on port `3000`) |
 
 ## Directory Overview
 
-- [**`app/`**](file:///c:/dev/personal/ameros/app): Next.js App Router root.
-    - `layout.tsx`: Root layout, includes the `ClipboardProvider` and global theming.
-    - `page.tsx`: Entry point, renders the `WindowManagerDemo`.
-- [**`Applications/`**](file:///c:/dev/personal/ameros/Applications): Contains individual OS applications.
-    - `AppPreviewer/`: Web application previewer that loads compiled single-file React apps or HTML documents from the VFS into a sandboxed iframe.
+- [**`app/`**](app): Next.js App Router entry points.
+    - `layout.tsx`: Root layout wiring `ClipboardProvider`, `OSProvider`, `Toaster`, Vercel `Analytics`, and Google Analytics scripts.
+    - `page.tsx`: Renders `WindowManagerDemo`.
+    - `components/WindowManagerDemo.tsx`: Mounts `WindowManager` and registers additional non-bundled demo entries (currently `DeepSeekHistory`).
+    - `globals.css`: App Router global styles.
+- [**`Applications/`**](Applications): Individual OS applications (22 folders).
+    - `AppPreviewer/`: Previews HTML documents or single-file apps from the VFS in a sandboxed iframe via `useFileSystem` and `useAppMessage`.
     - `Calculator/`: Basic calculator application.
-    - `CodeEditor/`: Multi-tab source code editor powered by CodeMirror 6 with syntax highlighting for multiple languages, VFS file I/O, and single-instance IPC messaging.
-    - `DBExplorer/`: System database explorer. Discovers `.db.json` files and provides an SQL console and table UI tools.
-    - `DeepSeekHistory/`: DeepSeek Chat History explorer.
-    - `DemoApp/`: Detailed showcase of all system UI components.
-    - `DocsViewer/`: Word Document (`.docx`) viewer using docx-preview to render documents directly from the VFS.
-    - `FileExplorer/`: A fully functional file explorer with support for external mounts (FSA API).
-    - `HtmlReader/`: HTML file reader that securely renders HTML contents within a sandboxed iframe.
-    - `Installer/`: OS/App Installer interface with tabs for installing `.zip`/folder Node.js & React projects (into `/System/NodeApps` and Start Menu) and external URL web apps.
-    - `Jampea/`: Audio and MIDI file editor leveraging Jampea via an iframe with bidirectional VFS integration.
-    - `MusicPlayer/`: Music and playlist player with VFS support, featuring standard media controls and `.m3u` parsing.
-    - `NodeAppRunner/`: WebContainer application host window displaying live install/server terminal output and rendering the running app inside a cross-origin-isolated iframe.
-    - `Notes/`: Simple notes application demonstrating built-in SQL database operations (`useDatabase`).
-    - `PDFViewer/`: PDF document viewer supporting VFS files and web URLs.
-    - `Photopea/`: Advanced image and PSD editor leveraging Photopea via an iframe with bidirectional VFS integration.
-    - `Regedit/`: Tree-based Registry Editor allowing hierarchical view and modification of system settings.
-    - `TestCloseApp/`: Test application for close functionality.
-    - `TextEditor/`: Simple text editing app.
-    - `Vectorpea/`: Vector graphics editor leveraging Vectorpea via an iframe with bidirectional VFS integration.
-    - `WebApp/`: Web view frame container.
-    - `Welcome/`: Interactive welcome guide explaining AmerOS core systems (Window Manager, VFS, Database, Registry, Boot Sequencer, IPC) and providing shortcuts to OS utilities and system demos.
-- [**`components/`**](file:///c:/dev/personal/ameros/components): System-wide UI components.
-    - `System/`: System-level wrappers including `OSProvider.tsx` (handles client hydration and `SplashScreen` lifecycle).
-    - `WindowManager/`: Core logic for `Window`, `WindowManager`, `Taskbar`, `StartMenu`, `MenuBar`, `Settings` (system & Start Menu settings), `SplashScreen`, and `ContextMenu`. Includes nested submenus support.
-    - `SystemDialogs/`: Standard OS dialogs (`FolderChooseDialog.tsx`, `OpenFileDialog.tsx`, `SaveFileDialog.tsx`, `SystemDialogFrame.tsx`).
-    - `layout/`: Layout managers, including `ResizablePanels` for native OS resizable split panes.
-    - `ui/`: Comprehensive shadcn-like UI component library (forms, navigation, overlays, data display, charts).
-    - `TreeView.tsx` / `FolderTreeView.tsx`: Generic, reusable components for rendering hierarchical OS structures.
-    - `ItemView.tsx`: Generic component for rendering content in list or grid form, with extensive context menus, loading, and error boundaries.
-    - `FolderView.tsx`: Logic engine built on `ItemView` rendering file/folder icons (shared by Desktop and FileExplorer).
-    - `MyButton.tsx`: Button component.
-    - `RegistryFileDetails.tsx`: Component to display registry file details.
-    - `theme-provider.tsx`: Theme provider for system-wide light/dark modes.
-- [**`lib/`**](file:///c:/dev/personal/ameros/lib): Core OS-level services. **Note: ESLint restricts direct userland application logic from importing kernel-level APIs here directly.**
-    - `vfs.ts`: **Virtual File System**. Handles IndexedDB storage and external `FileSystemHandle` mounts. Utilizes dedicated `VFSNode` structures (`DriveNode`, `FolderNode`, `FileNode`) and supports complete tree/change propagation across the OS.
-    - `database.ts`: **OS Database Layer**. Powered by alaSQL, provides a per-app schema mapped and synced to `C:/System/AppData` via the VFS.
-    - `registry.ts`: Windows registry emulation storing hierarchical `RegistryNode` structures to persist OS-level settings.
-    - `boot-sequencer.ts`: Orchestrates system startup steps (e.g., creating system folders, initializing Registry features, VFS seeding).
-    - `window-store.ts`: State management for window positions, focus, and Z-index (uses a custom subscription model).
-    - `clipboard.tsx`: System-wide clipboard for file operations (Copy/Cut/Paste).
-    - `app-service.ts`: Manages system-wide application installation, registration, and Start Menu entries via the Registry.
-    - `file-service.ts`: Handles file-to-application associations and icon resolution using the system Registry.
-    - `bundled-apps.ts`: Defines system bundled applications registry.
-    - `node-app-service.ts`: Manages Node.js/React project installation in `/System/NodeApps`, Registry/Start Menu (`InstalledNodeApps`) integration, and snapshot lifecycle.
-    - `project-ingest.ts`: Source-agnostic archive/folder project ingestion, root path normalization, `ameros.json`/`package.json` parsing, SHA-256 dependency hashing, and WebContainer `FileSystemTree` conversion.
-    - `snapshot-store.ts`: Dedicated IndexedDB (`AmerOS_WebContainerSnapshots`) store for binary `Uint8Array` WebContainer dependency snapshots and metadata.
-    - `webcontainer-kernel.ts`: Singleton `@webcontainer/api` kernel managing lazy `credentialless` boot, per-app workspaces, port allocation, cold/warm snapshot boot orchestration, and process teardown.
-    - `default-registry.json`: The default system registry state used during initialization.
-    - `utils.ts`: Utility functions for the OS.
-    - `vfs-defaults/`: Default VFS tree structure data to seed the system upon initialization.
-- [**`hooks/`**](file:///c:/dev/personal/ameros/hooks): Custom React hooks providing system and UI logic.
-    - `useSystemDialogs.tsx`: Manage system dialogs (Open/Save/Properties).
-    - `useMessageBox.tsx`: Global message box interface (alert/confirm/error/prompt).
-    - `useDatabase.ts`: Allows active applications to safely and simply execute SQL queries through `lib/database.ts`, enforcing bounds dynamically using the caller's WindowContext `appId`.
-    - `useSharedDatabase.ts`: Connects to a shared, cross-app SQL database namespace without requiring a `WindowContext`.
-    - `useRegistry.ts`: Enables active applications to securely read/write config settings to their own isolated registry hive (`HKEY_CURRENT_USER/SOFTWARE/AmerOS/Applications/${appId}`), enforcing boundaries dynamically using the caller's `appId` via `WindowContext`.
-    - `useWindowEngine.ts`, `useWindowActions.ts`, `useGetWindowState.ts`: Core abstractions to operate the Window manager from child contexts or isolated apps.
-    - `useStartMenu.ts`, `useDesktopContextMenu.ts`: Support for start menu management, and global right-click behaviors.
-    - `useAppMessage.ts`: Hook for applications to receive IPC messages (like file open requests) to support single-instance behavior.
-    - `useFileSystem.ts`: React hook wrapping `lib/vfs.ts` operations for userland applications.
-    - `useNodeApps.ts`: React hooks (`useInstalledNodeApps`, `useNodeAppRuntime`) exposing Node.js app installation and WebContainer runtime state safely to userland apps.
-    - `useLocalStorage.ts`: Hook for local storage management.
-    - `useSystemActions.ts`: Hook for system actions.
-    - `use-toast.ts`: Hook for managing toast notifications.
-    - `use-mobile.ts`: Hook for detecting mobile viewports.
-- [**`types/`**](file:///c:/dev/personal/ameros/types): TypeScript definitions for windows, the VFS, UI menus/submenus, and application registry mapping.
+    - `CodeEditor/`: Multi-tab source code editor powered by `@uiw/react-codemirror` with language packages, VFS I/O, and single-instance IPC.
+    - `DBExplorer/`: System database explorer (exempt from the ESLint kernel-import restriction) for inspecting `.db.json` databases and running SQL queries.
+    - `DeepSeekHistory/`: DeepSeek chat history viewer registered via `WindowManagerDemo.tsx`.
+    - `DemoApp/`: Showcase of OS UI components and `CommonDialogDemo`.
+    - `DocsViewer/`: Word document (`.docx`) viewer using `docx-preview`.
+    - `FileExplorer/`: File browser with external mount support (FSA API), `FileProperties`, `NameInputDialog`, `StatusBar`, and `Toolbar`.
+    - `HtmlReader/`: Sandboxed HTML viewer using `useRegistry` for settings.
+    - `Installer/`: Installs URL web apps and Node.js/React projects (`.zip` or folder via `NodeAppsTab`) into `/System/NodeApps` and the Start Menu.
+    - `Jampea/`: Audio/MIDI editor wrapper over an embedded iframe with VFS integration.
+    - `MusicPlayer/`: Media and playlist player using `useFileSystem`, `useSystemDialogs`, and `useAppMessage`.
+    - `NodeAppRunner/`: WebContainer host window showing install/server logs and live preview via `useNodeAppRuntime`.
+    - `Notes/`: Notes application demonstrating per-app SQL storage via `useDatabase`.
+    - `PDFViewer/`: PDF viewer supporting VFS files and URLs.
+    - `Photopea/`: Image/PSD editor wrapper over an embedded iframe with VFS integration.
+    - `Regedit/`: Hierarchical Registry Editor with `RegistryValueEditorWindow` and `SearchWindow`.
+    - `TestCloseApp/`: Test application exercising window close behavior.
+    - `TextEditor/`: Plain-text editor used as the reference pattern for VFS file open/save dialogs.
+    - `Vectorpea/`: Vector editor wrapper over an embedded iframe with VFS integration.
+    - `WebApp/`: Embedded web view container.
+    - `Welcome/`: Interactive welcome guide introducing AmerOS systems and shortcuts.
+- [**`components/`**](components): Shared OS shell and UI components.
+    - `System/OSProvider.tsx`: Gates initial client hydration behind `SplashScreen`.
+    - `WindowManager/`: Windowing engine (`WindowManager`, `Window`, `WindowTitleBar`, `WindowResizeHandles`, `WindowContext`, `WindowContextMenu`, `useWindowDragResize`), `Taskbar`, `StartMenu`, `MenuBar`, `Menu`, `ContextMenu`, `Settings`, and `SplashScreen`.
+    - `SystemDialogs/`: Standard OS dialogs (`OpenFileDialog`, `SaveFileDialog`, `FolderChooseDialog`, `SystemDialogFrame`).
+    - `layout/ResizablePanels.tsx`: Resizable split-pane layout helper.
+    - `ui/`: Radix UI / Shadcn UI primitives (including `chart.tsx` using `recharts`, `sonner.tsx`, `debounced-input.tsx`).
+    - `TreeView.tsx` / `FolderTreeView.tsx`, `ItemView.tsx`, `FolderView.tsx`: Generic hierarchical tree and list/grid views reused by Desktop and FileExplorer.
+    - `MyButton.tsx`, `RegistryFileDetails.tsx`, `theme-provider.tsx`: Miscellaneous shared UI components.
+    - Note: `FullPageWindowManager/` and `SingleAppShell/` currently exist as empty directories.
+- [**`lib/`**](lib): Core OS services ("kernel" layer).
+    - `vfs.ts`: Virtual File System powered by ZenFS (`@zenfs/core` + `@zenfs/dom`): `/` backed by OPFS (`WebAccess`), `/System` backed by IndexedDB, plus external mounts under `/System/mounts`. Uses `@zip.js/zip.js` for archive operations.
+    - `database.ts`: Per-app SQL database service powered by `alasql`, persisting serialized database state to `/System/AppData` via `vfs`.
+    - `registry.ts`: Hierarchical Windows-style registry persisted under `/System/config` with an internal async read/write lock and seeded from `default-registry.json`.
+    - `boot-sequencer.ts`: Runs ordered `BootTask` entries across `HARDWARE`, `KERNEL`, `SERVICES`, `ENVIRONMENT`, and `SHELL` stages.
+    - `window-store.ts`: External subscription store for persistent window bounds, focus/Z-index, and debounced persistence.
+    - `clipboard.tsx`: React Context + `useSyncExternalStore` clipboard provider for copy/cut/paste operations.
+    - `app-service.ts`: Loads bundled apps from the Registry, manages installed apps/Start Menu entries, and routes single-instance IPC messages.
+    - `file-service.ts`: Resolves file extensions to ProgIDs, icons, and shell commands via `HKCU`/`HKLM`/`HKCR` registry keys.
+    - `bundled-apps.ts`: Maps bundled application keys to their React components and non-serializable lifecycle handlers (`beforeClose`).
+    - `node-app-service.ts`: Manages installed Node.js/React projects under `/System/NodeApps`, Start Menu registration (`InstalledNodeApps`), and snapshot metadata.
+    - `project-ingest.ts`: Extracts ZIP (`jszip`), directory, or VFS projects; parses `package.json` and `ameros.json`; computes dependency hashes; and builds WebContainer `FileSystemTree` structures.
+    - `snapshot-store.ts`: Dedicated IndexedDB (`AmerOS_WebContainerSnapshots`) store for binary `Uint8Array` WebContainer dependency snapshots.
+    - `webcontainer-kernel.ts`: Singleton `@webcontainer/api` manager handling lazy boot, workspace mounting, cold/warm snapshot boot, port allocation, logs, and teardown.
+    - `default-registry.json`: Default registry seed hive.
+    - `vfs-defaults/`: Static seed assets plus `index.ts` exporting generated `manifest.json` (gitignored; generated by `scripts/generate-vfs-defaults.js`).
+    - `utils.ts`: Shared utility helpers.
+    - Note: `lib/SystemDialogs/` and `lib/WindowManager/` currently exist as empty directories.
+- [**`hooks/`**](hooks): React hooks exposing OS services cleanly to userland applications.
+    - `useDatabase.ts`: Window-scoped AlaSQL hook requiring `WindowContext` (`appId`).
+    - `useSharedDatabase.ts`: Cross-app shared AlaSQL hook that does not require `WindowContext`.
+    - `useRegistry.ts`: Window-scoped Registry hook isolated to `HKEY_CURRENT_USER/SOFTWARE/AmerOS/Applications/${appId}`.
+    - `useFileSystem.ts`: Userland wrapper over `lib/vfs.ts`.
+    - `useNodeApps.ts`: Exports `useInstalledNodeApps` and `useNodeAppRuntime`.
+    - `useAppMessage.ts`: Registers single-instance IPC message handlers for the current window.
+    - `useWindowEngine.ts`, `useWindowActions.ts`, `useGetWindowState.ts`: Window management hooks.
+    - `useSystemDialogs.tsx`, `useMessageBox.tsx`, `useSystemActions.ts`, `useStartMenu.ts`, `useDesktopContextMenu.ts`: OS shell dialogs, prompts, menus, and actions.
+    - `useLocalStorage.ts`, `use-toast.ts`, `use-mobile.ts`: General UI/browser hooks.
+- [**`types/`**](types): Shared TypeScript interfaces (`window.ts` for windows, Start Menu items, and application registry entries).
+- [**`scripts/`**](scripts):
+    - `generate-vfs-defaults.js`: Walks `lib/vfs-defaults/` and emits gitignored `lib/vfs-defaults/manifest.json`.
+    - `project_docs.py`: Documentation staleness checker and stamper (`pnpm docs:check`).
+- [**`skills/`**](skills): Project agent skills (`project-structure-docs/`, `application-creator/`).
+- [**`styles/`**](styles): Additional global CSS (`globals.css`).
+- [**`public/`**](public): Static public assets (icons and placeholder images).
+- **Root config & generated files**: `next.config.mjs`, `eslint.config.mjs`, `tailwind.config.ts`, `postcss.config.mjs`, `tsconfig.json`, `components.json`, `empty.js` (Turbopack stub), `Dockerfile`, `.dockerignore`, `.project-docs.json`, `agents.md`. Generated/gitignored: `.next/`, `node_modules/`, `next-env.d.ts`, `tsconfig.tsbuildinfo`, `lib/vfs-defaults/manifest.json`.
 
 ## Core Concepts
 
-### 1. Window Manager
-The `WindowManager` (defined in `components/WindowManager`) is the orchestrator. It uses `applicationRegistry` (in `app/components/WindowManagerDemo.tsx`) to map application keys to their React components. Windows are tracked and modified dynamically by tools like the `useWindowEngine` hook and `lib/window-store.ts`.
+### 1. Staged OS Boot (`lib/boot-sequencer.ts`)
+`OSProvider` renders `SplashScreen` until client hydration finishes and the splash completes. `BootSequencer` executes registered `BootTask` entries in stage order: `HARDWARE` (`vfs-init`) -> `KERNEL` (`registry-init`) -> `SERVICES` (`bundled-apps-init`, `database-init`) -> `ENVIRONMENT` (`user-environment`) -> `SHELL` (`startup-apps`, writing startup entries for `WindowManager` to launch).
 
-### 2. Virtual File System (VFS)
-The VFS (`lib/vfs.ts`) abstraction allows the OS to treat different storage backends (Local IndexedDB, browser-native file system handles) uniformly. It supports real-time change notifications, detailed status propagation to apps, and protects system mount reservations like the `C:` drive.
+### 2. Window Manager & App Registration
+`WindowManager` (`components/WindowManager/WindowManager.tsx`) combines bundled apps (`lib/bundled-apps.ts` + Registry metadata loaded by `lib/app-service.ts`) with optional `applicationRegistry` entries passed by `WindowManagerDemo.tsx` (such as `DeepSeekHistory`). Runtime state lives in `lib/window-store.ts`.
 
-### 3. Registry & Database System
-Located in `lib/registry.ts`, AmerOS utilizes a hierarchical registry structure to safely persist user themes, folder expansion states, and configurations across reloads. 
+### 3. Virtual File System & Persistence
+- `lib/vfs.ts` mounts OPFS (`WebAccess`) at `/` and IndexedDB at `/System` via ZenFS, isolating OS metadata under `/System/AppData` (AlaSQL DBs), `/System/config` (Registry), `/System/mounts` (external FSA handles), and `/System/NodeApps` (installed Node/React projects).
+- WebContainer dependency snapshots use a separate IndexedDB database (`AmerOS_WebContainerSnapshots`) in `lib/snapshot-store.ts`.
 
-Additionally, applications can leverage robust relational storage via the OS Database Layer (`lib/database.ts`). It provides an auto-persisting, file-backed SQL execution system. Active applications should utilize the `useDatabase()` hook entirely, which dynamically determines the caller's db namespace scope (`appId`), effectively maintaining isolation and safety.
+### 4. Isolation & Cross-Origin Headers
+- `useDatabase()` and `useRegistry()` require `WindowContext` and throw a security error if called outside a window, scoping storage by `appId`. Use `useSharedDatabase()` only when cross-app sharing is intentional.
+- `next.config.mjs` sends `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: credentialless` on `/(.*)` so `@webcontainer/api` can run with cross-origin isolation.
 
-Similarly, applications can interact with the Registry via `useRegistry()` hook which limits their reading/writing capabilities to their application namespace scope (`HKEY_CURRENT_USER/SOFTWARE/AmerOS/Applications/${appId}`), guaranteeing isolation.
+## Conventions & Boundaries
 
-### 4. Application Registry
-Apps are registered in `WindowManagerDemo.tsx` or using the Start Menu / registry services with metadata like icons, initial dimensions, resizability, and lifecycle hooks (e.g., `beforeClose`). Start Menu integrations can also contain deeply nested categorizations (e.g., grouping system utilities inside a submenu item). Single-instance messaging is also supported via `useAppMessage.ts`.
+- **ESLint kernel-import boundary** ([eslint.config.mjs](eslint.config.mjs)): `no-restricted-imports` blocks `@/lib/database`, `@/lib/vfs`, `@/lib/registry`, and `@/lib/*` in userland code. Only `components/WindowManager/**/*`, `lib/**/*`, `hooks/**/*`, `app/**/*`, and `Applications/DBExplorer/**/*` are exempt. *(Known exception: `Applications/Installer/InstallerApp.tsx` currently imports from `@/lib/*` directly.)*
+- **Build quirks** ([next.config.mjs](next.config.mjs)): `typescript.ignoreBuildErrors` is `true`, so always run `pnpm lint` (which includes `tsc --noEmit`) to catch type errors. Node/React Native shims are aliased to `empty.js` for Turbopack and `false` for Webpack.
+- **Generated files**: Never hand-edit `lib/vfs-defaults/manifest.json`; update files under `lib/vfs-defaults/` and run `pnpm run generate:vfs-defaults` (also runs automatically on `dev`/`build`).
+- **App creation**: Follow [skills/application-creator/SKILL.md](skills/application-creator/SKILL.md) (explicitly set root background colors because `Window` defaults to gray; mirror `TextEditor` for VFS I/O, `Notes` for `useDatabase`, and `HtmlReader` for `useRegistry`).
 
-### 5. OS Boot & Hardware Lifecycle
-A global `boot-sequencer.ts` ensures proper sequential OS initialization. Services such as VFS DB priming, registry synchronization, and theme injection safely run before unleashing the OS desktop, mimicking a native machine’s OS load process.
+## Extending the Project
 
-## Extending the OS
+### Adding a Bundled Application
+1. Create `Applications/MyApp/MyApp.tsx` using hooks from `hooks/` (`useFileSystem`, `useDatabase`, `useRegistry`, `useSystemDialogs`, `useWindowActions`, `useAppMessage`) and set an explicit background color.
+2. Register the component in `bundledComponents` (and any `beforeClose` handler in `bundledHandlers`) in [lib/bundled-apps.ts](lib/bundled-apps.ts).
+3. Add its metadata and Start Menu entry to [lib/default-registry.json](lib/default-registry.json) (or register dynamically via `app-service.ts`).
+4. Refresh docs with `project-structure-docs` (`skills/project-structure-docs/SKILL.md`).
 
-### Adding a New Application
-1. **Create the Component**: Add your app (e.g., `MyApp.tsx`) in `Applications/MyApp/`. Focus on using the unified generic layout elements.
-2. **Register the App**: Add it to `bundled-apps.ts` or dynamically register it.
-3. **Add to Start Menu**: Include it inside the Registry's start menu entries.
+### Adding a Node.js / WebContainer App
+Package the project as a `.zip` or folder with a `package.json` (and optional `ameros.json` manifest) and install it through the `Installer` app's `NodeAppsTab`, which delegates to `project-ingest.ts` and `node-app-service.ts` to store source under `/System/NodeApps` and run it in `NodeAppRunner`.
 
-### Adding System Data
-If the data mimics a configuration setting or aesthetic preference, utilize `lib/registry.ts` (or `useRegistry` inside application components). For complex relational layouts, local tables, or significant app state—use the SQL Database via `useDatabase()`. For generic non-relational files or assets, interface with `lib/vfs.ts`. All of these engines broadcast events enabling fully reactive system APIs.
+## Maintaining These Docs
+
+Regenerate with the `project-structure-docs` skill ([skills/project-structure-docs/SKILL.md](skills/project-structure-docs/SKILL.md)) when architecture changes, update [README.md](README.md) only when facts it covers change, stamp with `python scripts/project_docs.py stamp --bump <patch|minor|major>`, and verify with `pnpm docs:check`.
 
 ---
-*This document is intended for AI agents to quickly understand the architecture of AmerOS.*
+*This document is intended for AI agents and new contributors to quickly understand the architecture of AmerOS.*

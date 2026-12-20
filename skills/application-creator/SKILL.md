@@ -19,7 +19,7 @@ When drafting the application components, you must adhere strictly to the Ameros
 
 ## Phase 3: Post-Creation Documentation
 1. **Mandatory Documentation Update:** After the application is successfully created and integrated into the OS, you are strictly required to update the project documentation to reflect the new addition.
-2. **Execute Regenerator Skill:** You MUST execute the specific documentation skill located at `skills/ameros-docs-regenerator/SKILL.md` to regenerate and update the `PROJECT_STRUCTURE.md` file. 
+2. **Execute Documentation Skill:** You MUST execute the documentation skill located at `skills/project-structure-docs/SKILL.md` to regenerate, stamp, and verify `PROJECT_STRUCTURE.md` (and `README.md` if applicable).
 
 ## Communication Directives
 *   **Be Verbose:** Explain your steps, the files you are modifying, and the reasons behind specific hook implementations clearly.
